@@ -4,6 +4,17 @@ Plantilla para que la sesión principal de Claude Code planifique y verifique, y
 
 *English: a Claude Code template where the main session plans and verifies, and scoped subagents do the work. Agents and rules are in English; this README and the `/agentes` command name are in Spanish.*
 
+## Para qué sirve
+
+Lo hice para organizar mejor mi trabajo:
+
+- **Trabajar en paralelo:** varios agentes avanzan a la vez en tareas independientes.
+- **No pisarse:** cada uno tiene un rol, y en el tablero compartido solo escribe el orquestador. Son reglas, no un bloqueo técnico de archivos.
+- **Gastar mejor los tokens:** para leer o documentar basta un modelo sencillo. Esto abarata cada token, pero no garantiza gastar menos en total: cada agente tiene un coste de arranque (ver [Coste](#coste)).
+- **Usar IA local:** las tareas simples pueden ir a un modelo en tu equipo, sin coste por token (esta parte aún no está probada).
+
+![La sesión principal planifica y verifica, y reparte el trabajo entre ocho agentes](docs/flujo.svg)
+
 ## Qué incluye
 
 | Agente | Modelo | Para qué |
