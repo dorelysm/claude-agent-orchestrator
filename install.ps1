@@ -1,7 +1,12 @@
 # Installs the orchestrator into ~/.claude. Never overwrites a different existing file unless -Force (which keeps a .bak).
-param([string]$Target = (Join-Path $HOME ".claude"), [switch]$Force)
+param([string]$Target = $(if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME ".claude" }), [switch]$Force)
 $ErrorActionPreference = "Stop"
 $utf8 = New-Object System.Text.UTF8Encoding($false)
+New-Item -ItemType Directory -Force $Target | Out-Null
+$Target = (Resolve-Path $Target).Path
+$configDir = $Target.Replace("\", "/")
+# Text of a shipped file with the real config directory filled in.
+function Get-Shipped($rel) { [IO.File]::ReadAllText((Join-Path $PSScriptRoot $rel)).Replace("{{CONFIG_DIR}}", $configDir) }
 $begin = "<!-- agent-orchestrator:begin -->"
 $end = "<!-- agent-orchestrator:end -->"
 
@@ -9,14 +14,14 @@ $files = @(Get-ChildItem (Join-Path $PSScriptRoot "agents") -Filter *.md | ForEa
 $files += "commands/agentes.md", "board-template.md"
 
 foreach ($rel in $files) {
-    $src = Join-Path $PSScriptRoot $rel
+    $text = Get-Shipped $rel
     $dst = Join-Path $Target $rel
     New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
-    if ((Test-Path $dst) -and (Get-FileHash $dst).Hash -ne (Get-FileHash $src).Hash) {
+    if ((Test-Path $dst) -and [IO.File]::ReadAllText($dst) -cne $text) {
         if (-not $Force) { Write-Warning "Skipped (already exists and differs): $rel"; continue }
         Copy-Item $dst "$dst.bak" -Force
     }
-    Copy-Item $src $dst -Force
+    [IO.File]::WriteAllText($dst, $text, $utf8)
     Write-Host "Installed $rel"
 }
 
@@ -27,7 +32,7 @@ if ($current.Contains($begin)) {
     Write-Host "CLAUDE.md already has the orchestrator block; left as is."
 } else {
     if ($current) { Copy-Item $claude "$claude.bak" -Force; $current = $current.TrimEnd() + "`n`n" }
-    $rules = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "orchestration-rules.md")).Trim()
+    $rules = (Get-Shipped "orchestration-rules.md").Trim()
     [IO.File]::WriteAllText($claude, "$current$begin`n$rules`n$end`n", $utf8)
     Write-Host "Added the orchestrator block to CLAUDE.md"
 }

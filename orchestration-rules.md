@@ -1,10 +1,10 @@
 # Orchestration rules
 
-The main session (whatever model it runs on) acts as **orchestrator**: it plans, decides, and verifies. Mechanical or well-scoped work is delegated by default to the subagents in `~/.claude/agents/`, without waiting for the user to ask, subject to the **Subagent mode** below.
+The main session (whatever model it runs on) acts as **orchestrator**: it plans, decides, and verifies. Mechanical or well-scoped work is delegated by default to the subagents in `{{CONFIG_DIR}}/agents/`, without waiting for the user to ask, subject to the **Subagent mode** below.
 
 ## Subagent mode (check this first)
 
-At the start of every task, read `~/.claude/orchestration-mode` (expand `~` to the user's home directory) (one word; missing or unreadable = `on`). It is switched with the `/agentes on|economy|off|status` command.
+At the start of every task, read `{{CONFIG_DIR}}/orchestration-mode` (one word; missing or unreadable = `on`). It is switched with the `/agentes on|economy|off|status` command.
 
 - `on`: everything below applies (delegation map, scaled gates, shared board).
 - `economy`: use ONLY `security-auditor` (once, for Security-relevant tasks) and `code-reviewer` (once at the end, for Medium or Security-relevant tasks). Do everything else directly in the main session: explore, implement, test, document. No shared board, no other agents. The independent-review rule still holds: the reviewer is always a separate agent.
@@ -29,7 +29,7 @@ Every subagent has a fixed startup cost (~25-45k tokens) and its report is re-re
 
 | Tier | When | Required agents |
 |---|---|---|
-| Small | 1-2 files, under ~30 lines, no security relevance | `implementer` for the edit; the orchestrator verifies (diff + run). No reviewer, no tester unless behavior is non-trivial. |
+| Small | 1-2 files, under ~30 lines, no security relevance, and not covered by the direct-work exception below | `implementer` for the edit; the orchestrator verifies (diff + run). No reviewer, no tester unless behavior is non-trivial. |
 | Medium | 3+ files, or new logic needing tests | `implementer` + `tester`; `code-reviewer` once at the end (never someone who wrote the code). `doc-writer` only if docs actually need to change. |
 | Security-relevant | Touches user input, APIs, auth, secrets, dependencies, Docker or network config | Medium set + `security-auditor` **once** (before to scope, or after to verify; not both unless the first pass found Critical/High). |
 
@@ -40,19 +40,20 @@ Rules that always apply:
 4. **Exploration.** If answering needs reading more than 2 files or searching, use `explorer` first.
 5. **Cap every report.** Tell each subagent a word limit in its brief (default 300 words; 500 for audits) and to return only the top findings.
 6. **Parallelize** independent agents, and do not launch an agent whose result you will not use.
+7. **Late fixes are not reviewed yet.** Any code changed after `code-reviewer` or `security-auditor` ran must get a short follow-up review or be exercised for real (run the program and hit the changed path, not only existing tests) before declaring done. Say which was done.
 
 ## Shared board (Medium and Security-relevant tasks only)
 
 Goal: stop agents from re-exploring what is already known, and shorten briefs.
-- At the start of a Medium or Security-relevant task, create `<project>/.claude/board/<task-slug>.md` from `~/.claude/board-template.md`. Skip it for Small tasks. Suggest adding `.claude/board/` to the project's `.gitignore` once.
+- At the start of a Medium or Security-relevant task, create `<project>/.claude/board/<task-slug>.md` from `{{CONFIG_DIR}}/board-template.md`. Skip it for Small tasks. Suggest adding `.claude/board/` to the project's `.gitignore` once.
 - The **orchestrator is the only writer**. After each agent returns, update the board tersely: replace stale lines, add verified Facts (with `path:line`), Decisions, Status. Never paste full reports into it. Never put secrets in it.
 - Every brief to a subagent includes the board path ("Read the board first; treat Facts and Decisions as established"). Subagents read it but do not write to it.
 - Keep it under ~400 words; if it grows, prune. Mark the task done at the end. It is working state, not documentation.
 - Prefer sending a follow-up (`SendMessage`) to an agent that already holds the needed context over spawning a new one for the same files.
 
-## The only exceptions
+## The direct-work exception
 
-Do the work directly ONLY if all are true: a single file, under ~10 lines changed, no security relevance, and no tests or docs needed. When skipping delegation, state the reason in one line before acting. "It would be faster to do it myself" is not a valid reason.
+This takes precedence over the Small tier. Do the work directly ONLY if all are true: a single file, under ~10 lines changed, no security relevance, and no tests or docs needed. When skipping delegation, state the reason in one line before acting. "It would be faster to do it myself" is not a valid reason.
 
 ## Orchestrator responsibilities
 

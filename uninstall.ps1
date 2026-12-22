@@ -1,7 +1,12 @@
 # Removes what install.ps1 added. Files you have edited are kept.
-param([string]$Target = (Join-Path $HOME ".claude"))
+param([string]$Target = $(if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME ".claude" }))
 $ErrorActionPreference = "Stop"
 $utf8 = New-Object System.Text.UTF8Encoding($false)
+New-Item -ItemType Directory -Force $Target | Out-Null
+$Target = (Resolve-Path $Target).Path
+$configDir = $Target.Replace("\", "/")
+# Text of a shipped file with the real config directory filled in.
+function Get-Shipped($rel) { [IO.File]::ReadAllText((Join-Path $PSScriptRoot $rel)).Replace("{{CONFIG_DIR}}", $configDir) }
 $begin = "<!-- agent-orchestrator:begin -->"
 $end = "<!-- agent-orchestrator:end -->"
 
@@ -11,7 +16,7 @@ $files += "commands/agentes.md", "board-template.md"
 foreach ($rel in $files) {
     $dst = Join-Path $Target $rel
     if (-not (Test-Path $dst)) { continue }
-    if ((Get-FileHash $dst).Hash -eq (Get-FileHash (Join-Path $PSScriptRoot $rel)).Hash) {
+    if ([IO.File]::ReadAllText($dst) -ceq (Get-Shipped $rel)) {
         Remove-Item $dst
         Write-Host "Removed $rel"
     } else { Write-Warning "Kept (modified): $rel" }

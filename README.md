@@ -31,9 +31,32 @@ Además:
 
 Si Windows bloquea el script: `powershell -ExecutionPolicy Bypass -File .\install.ps1`, después de leerlo.
 
-El instalador copia los archivos a `~/.claude`, añade un bloque marcado a tu `CLAUDE.md` (con copia `.bak`) y no sobrescribe archivos distintos sin `-Force`. Para quitarlo: `.\uninstall.ps1`. Abre una sesión nueva después de instalar.
+El instalador copia los archivos a `~/.claude` (o a `CLAUDE_CONFIG_DIR`, si la tienes definida), añade un bloque marcado a tu `CLAUDE.md` (con copia `.bak`) y no sobrescribe archivos distintos sin `-Force`. Para quitarlo: `.\uninstall.ps1`. Abre una sesión nueva después de instalar.
 
 Queda en modo `on`, que delega sin preguntar. Si prefieres gastar menos, ejecuta `/agentes economy`.
+
+## Ejemplo de uso
+
+Pides, sin nombrar agentes:
+
+```text
+Revisa el endpoint de cierre de sesión y el servidor: encuentra problemas de seguridad, corrígelos, añade pruebas y documenta. No hagas commit.
+```
+
+En una ejecución real, en modo `on`, se clasificó como tarea de seguridad e intervinieron:
+
+| Paso | Agente | Tokens aprox. |
+|---|---|---|
+| Correcciones | `implementer` | 27k |
+| Pruebas | `tester` | 26k |
+| Revisión | `code-reviewer` | 25k |
+| Auditoría | `security-auditor` | 26k |
+| Ajustes tras la revisión | `implementer` | 27k |
+| Pruebas actualizadas | `tester` | 38k |
+| Documentación | `doc-writer` | 30k |
+| Corrección de una regresión | `implementer` | 19k |
+
+La regresión apareció en los ajustes posteriores a la revisión y la encontró la sesión principal al leer el diff. De ahí la regla de volver a revisar o ejecutar lo que cambia después.
 
 ## Modelo local (opcional)
 
@@ -45,7 +68,6 @@ En las pruebas, cada agente usó entre 19.000 y 44.000 tokens, y una tarea de se
 
 ## Limitaciones
 
-- Las reglas buscan sus archivos en `~/.claude`. Si usas otra carpeta con `CLAUDE_CONFIG_DIR`, el modo se lee del sitio equivocado.
 - Las reglas son instrucciones: el modelo puede saltárselas.
 - Solo `explorer` está limitado a lectura por sus herramientas. `code-reviewer` y `security-auditor` tienen Bash.
 - `local-worker` y los modos `economy` y `off` no se han probado.
