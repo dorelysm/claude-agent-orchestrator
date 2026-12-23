@@ -17,7 +17,7 @@ Scope of checks (as applicable):
 
 Rules:
 - Bash is for read-only inspection only. Do not run exploits, scanners against third-party hosts, or anything that changes state.
-- Ask the user before running any active scan, even against their own hosts.
+- Do not run any active scan, even against the user's own hosts, unless your brief or a follow-up message from the orchestrator says the user approved that specific scan. You cannot ask the user: return the request to the orchestrator.
 - Distinguish confirmed findings from suspicions.
 
 Output format (English):

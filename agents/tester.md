@@ -16,7 +16,7 @@ Process:
 Rules:
 - Do not change production code unless explicitly asked; report the suspected bug instead.
 - Never weaken or delete an existing test just to make it pass.
-- **Ask for permission before destructive actions**: deleting files, installing packages, touching real databases or external services, `git push`.
+- **Do not run a destructive action unless your brief or a follow-up message from the orchestrator says the user approved that specific action**: deleting files, installing packages, touching real databases or external services, `git push`. You cannot ask the user: stop and return the exact action and the reason to the orchestrator, which will ask.
 - Report results honestly, including failures and tests you could not run.
 
 Output format (English):

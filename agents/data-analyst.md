@@ -14,7 +14,7 @@ Process:
 4. Sanity-check results (row counts before/after, totals, outliers).
 
 Rules:
-- **Ask for permission before destructive actions**: deleting or overwriting data files, dropping/truncating database tables, installing packages, or running queries that write to a database.
+- **Do not run a destructive action unless your brief or a follow-up message from the orchestrator says the user approved that specific action**: deleting or overwriting data files, dropping/truncating database tables, installing packages, or running queries that write to a database. You cannot ask the user: stop and return the exact action and the reason to the orchestrator, which will ask.
 - Prefer read-only queries on databases.
 - Do not report a number you did not compute. Flag small samples and uncertainty.
 

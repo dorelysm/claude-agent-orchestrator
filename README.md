@@ -32,7 +32,23 @@ Además:
 - **Niveles por riesgo:** una tarea pequeña usa un agente; una que toca seguridad añade pruebas, revisión y auditoría.
 - **Revisión independiente:** quien escribe el código no lo revisa.
 - **Tablero compartido** en `.claude/board/` del proyecto (añádelo a `.gitignore`).
-- **Modos:** `/agentes on|economy|off|status`.
+
+### Modos
+
+| Modo | Cuándo usarlo |
+|---|---|
+| `on` | Software fiable, con revisiones y auditorías de seguridad. Es el modo por defecto. |
+| `economy` | Trabajo serio con pocos agentes: solo el revisor de código y, si toca seguridad, el auditor. |
+| `hackathon` | Prototipos rápidos y baratos. |
+| `off` | Tareas pequeñas, sin subagentes. |
+
+- `/agentes <modo>` cambia el modo global.
+- `/agentes <modo> proyecto` cambia el modo solo en este proyecto.
+- `/agentes default` hace que el proyecto vuelva a seguir el modo global.
+- `/agentes status` muestra el modo activo y de dónde viene.
+- En un mensaje, "modo hackathon" o "sin agentes" aplica ese modo solo a esa tarea.
+
+En modo `hackathon`, la sesión principal construye el prototipo y hace primero un camino de la demo de principio a fin, aunque sea feo. Los atajos y las partes simuladas se anotan en `HACKATHON.md`. Los mínimos de seguridad se mantienen siempre: sin claves en el código, sin datos reales y sin bases de datos abiertas al público sin control de acceso. Antes de exponer la app a usuarios, datos o dinero reales, se ejecuta una auditoría de seguridad. (En modo `off`, solo se propone.)
 
 ## Instalación (PowerShell)
 
@@ -44,7 +60,9 @@ Si Windows bloquea el script: `powershell -ExecutionPolicy Bypass -File .\instal
 
 El instalador copia los archivos a `~/.claude` (o a `CLAUDE_CONFIG_DIR`, si la tienes definida), añade un bloque marcado a tu `CLAUDE.md` (con copia `.bak`) y no sobrescribe archivos distintos sin `-Force`. Para quitarlo: `.\uninstall.ps1`. Abre una sesión nueva después de instalar.
 
-Queda en modo `on`, que delega sin preguntar. Si prefieres gastar menos, ejecuta `/agentes economy`.
+Para actualizar una instalación anterior: `.\install.ps1 -Force`. Reemplaza los archivos instalados y el bloque marcado de tu `CLAUDE.md`, y deja una copia `.bak` de cada uno. Sobrescribe tus cambios propios en esos archivos, y solo se conserva el `.bak` más reciente.
+
+En una instalación nueva queda en modo `on`, que delega sin preguntar. Si prefieres gastar menos, ejecuta `/agentes economy`.
 
 ## Ejemplo de uso
 
@@ -67,7 +85,7 @@ En una ejecución real, en modo `on`, se clasificó como tarea de seguridad e in
 | Documentación | `doc-writer` | 30k |
 | Corrección de una regresión | `implementer` | 19k |
 
-La regresión apareció en los ajustes posteriores a la revisión y la encontró la sesión principal al leer el diff. De ahí la regla de volver a revisar o ejecutar lo que cambia después.
+La regresión apareció en los ajustes posteriores a la revisión y la encontró la sesión principal al leer el diff. De ahí que el orquestador ahora compruebe y ejecute lo que cambie después de la revisión.
 
 ## Modelo local (opcional)
 
@@ -81,7 +99,7 @@ En las pruebas, cada agente usó entre 19.000 y 44.000 tokens, y una tarea de se
 
 - Las reglas son instrucciones: el modelo puede saltárselas.
 - Solo `explorer` está limitado a lectura por sus herramientas. `code-reviewer` y `security-auditor` tienen Bash.
-- `local-worker` y los modos `economy` y `off` no se han probado.
+- `local-worker` y los modos `economy`, `hackathon` y `off` no se han probado en un proyecto real.
 - No está demostrado que el tablero ahorre tokens.
 - Probado en un solo proyecto, en Windows. No hay instalador para macOS o Linux.
 
